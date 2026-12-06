@@ -1,7 +1,7 @@
 {
   "name": "vanilla-flow-js",
-  "version": "0.1.0",
-  "description": "A framework-free library for interactive node graphs and workflows.",
+  "version": "0.1.1",
+  "description": "Dependency-free JavaScript node editor for workflow builders, interactive flowcharts, and AI agent graphs. A React Flow alternative for plain HTML.",
   "type": "module",
   "main": "./dist/vanilla-flow.js",
   "exports": {
@@ -13,7 +13,9 @@
   "jsdelivr": "./dist/vanilla-flow.global.js",
   "files": [
     "dist",
+    "examples/workflows.json",
     "README.md",
+    "llms.txt",
     "LICENSE"
   ],
   "scripts": {
@@ -23,6 +25,11 @@
     "build:site": "node scripts/build.mjs && node scripts/build-site.mjs"
   },
   "license": "MIT",
+  "keywords": [
+    "vanilla-js", "node-editor", "node-graph", "workflow-editor",
+    "workflow-builder", "flowchart", "diagram", "visual-programming",
+    "react-flow-alternative", "ai-workflow", "ai-agents"
+  ],
   "homepage": "https://amirkiankaveh.github.io/vanilla-flow/",
   "repository": {
     "type": "git",

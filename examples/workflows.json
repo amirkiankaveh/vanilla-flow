@@ -1,0 +1,96 @@
+{
+  "agent-review": {
+    "nodes": [
+      { "id": "request", "data": { "label": "Incoming request" }, "target": false },
+      { "id": "draft", "data": { "label": "Draft response" } },
+      { "id": "review", "data": { "label": "Human review" }, "handles": [
+        { "id": "draft", "type": "target" },
+        { "id": "approve", "type": "source", "offset": 0.3 },
+        { "id": "revise", "type": "source", "offset": 0.7 }
+      ] },
+      { "id": "publish", "data": { "label": "Publish response" }, "source": false }
+    ],
+    "edges": [
+      { "id": "start", "source": "request", "target": "draft" },
+      { "id": "submit", "source": "draft", "target": "review", "targetHandle": "draft" },
+      { "id": "approve", "source": "review", "sourceHandle": "approve", "target": "publish", "label": "Approve" },
+      { "id": "revise", "source": "review", "sourceHandle": "revise", "target": "draft", "label": "Revise", "type": "step" }
+    ]
+  },
+  "support-routing": {
+    "nodes": [
+      { "id": "ticket", "data": { "label": "New ticket" }, "target": false },
+      { "id": "triage", "data": { "label": "Triage ticket" }, "handles": [
+        { "id": "ticket", "type": "target" },
+        { "id": "billing", "type": "source", "offset": 0.3 },
+        { "id": "technical", "type": "source", "offset": 0.7 }
+      ] },
+      { "id": "billing", "data": { "label": "Billing queue" }, "source": false },
+      { "id": "engineering", "data": { "label": "Technical support" }, "source": false }
+    ],
+    "edges": [
+      { "id": "classify", "source": "ticket", "target": "triage", "targetHandle": "ticket" },
+      { "id": "billing", "source": "triage", "sourceHandle": "billing", "target": "billing", "label": "Billing" },
+      { "id": "technical", "source": "triage", "sourceHandle": "technical", "target": "engineering", "label": "Technical" }
+    ]
+  },
+  "document-ingestion": {
+    "nodes": [
+      { "id": "upload", "data": { "label": "Upload files" }, "target": false },
+      { "id": "extract", "data": { "label": "Extract text" } },
+      { "id": "normalize", "data": { "label": "Normalize fields" } },
+      { "id": "index", "data": { "label": "Update search index" }, "source": false },
+      { "id": "review", "data": { "label": "Review exceptions" }, "source": false }
+    ],
+    "edges": [
+      { "id": "extract", "source": "upload", "target": "extract" },
+      { "id": "normalize", "source": "extract", "target": "normalize" },
+      { "id": "index", "source": "normalize", "target": "index", "label": "Valid" },
+      { "id": "review", "source": "normalize", "target": "review", "label": "Missing fields" }
+    ]
+  },
+  "release-approval": {
+    "nodes": [
+      { "id": "build", "data": { "label": "Build release" }, "target": false },
+      { "id": "test", "data": { "label": "Run checks" } },
+      { "id": "approval", "data": { "label": "Approve rollout" } },
+      { "id": "rollout", "data": { "label": "Stage rollout" } },
+      { "id": "verify", "data": { "label": "Verify metrics" }, "source": false }
+    ],
+    "edges": [
+      { "id": "check", "source": "build", "target": "test" },
+      { "id": "review", "source": "test", "target": "approval" },
+      { "id": "deploy", "source": "approval", "target": "rollout" },
+      { "id": "verify", "source": "rollout", "target": "verify" }
+    ]
+  },
+  "service-dependencies": {
+    "nodes": [
+      { "id": "storefront", "data": { "label": "Storefront" }, "target": false },
+      { "id": "catalog", "data": { "label": "Catalog API" } },
+      { "id": "orders", "data": { "label": "Orders API" } },
+      { "id": "database", "data": { "label": "Product database" }, "source": false },
+      { "id": "queue", "data": { "label": "Order queue" }, "source": false }
+    ],
+    "edges": [
+      { "id": "browse", "source": "storefront", "target": "catalog", "type": "straight" },
+      { "id": "checkout", "source": "storefront", "target": "orders", "type": "straight" },
+      { "id": "read", "source": "catalog", "target": "database", "type": "straight" },
+      { "id": "enqueue", "source": "orders", "target": "queue", "type": "straight" }
+    ]
+  },
+  "onboarding": {
+    "nodes": [
+      { "id": "signup", "data": { "label": "Create account" }, "target": false },
+      { "id": "workspace", "data": { "label": "Choose workspace" } },
+      { "id": "invite", "data": { "label": "Invite teammates" } },
+      { "id": "template", "data": { "label": "Start from a template" }, "source": false }
+    ],
+    "edges": [
+      { "id": "workspace", "source": "signup", "target": "workspace" },
+      { "id": "invite", "source": "workspace", "target": "invite", "label": "Team" },
+      { "id": "solo", "source": "workspace", "target": "template", "label": "Solo" },
+      { "id": "start", "source": "invite", "target": "template" }
+    ]
+  }
+}

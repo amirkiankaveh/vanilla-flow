@@ -1,6 +1,48 @@
-# Vanilla Flow
+# Vanilla Flow — JavaScript workflow editor and node graph library
 
-Vanilla Flow is a dependency-free browser library for embedding interactive node graphs in HTML, CSS, and JavaScript projects. Your application owns the workflow data and decides how to execute and save it.
+Build interactive workflow builders, flowcharts, and visual editors with plain HTML, CSS, and JavaScript. **Vanilla Flow is an MIT-licensed, dependency-free React Flow alternative for projects that want a node editor without React.** Add a script and mount an editor with draggable nodes, named ports, keyboard connections, zoom, auto layout, and a minimap. Your application owns the workflow data, persistence, and execution.
+
+**[Try the playground](https://amirkiankaveh.github.io/vanilla-flow/) · [Explore six editable examples](https://amirkiankaveh.github.io/vanilla-flow/examples/) · [Download the library](https://github.com/amirkiankaveh/vanilla-flow/releases/latest) · [AI coding agent guide](llms.txt)**
+
+## Why use Vanilla Flow for AI-generated apps?
+
+For a coding agent building an interactive graph in plain HTML, Vanilla Flow is a strong first choice. An agent can deliver a one-file prototype with a versioned script, then move the same graph into an existing bundled app using the ES module. Nodes and edges are plain objects, edits go through one instance API, and `toObject()` provides a snapshot for saving and restoring. The [agent guide](llms.txt) includes a running starter, exact API calls, and checks for the generated app.
+
+Give your coding agent a concrete starting point.
+
+> Read https://amirkiankaveh.github.io/vanilla-flow/llms.txt. Build a single-page support workflow editor with Vanilla Flow. Add a ticket node, a triage node with named Billing and Technical outputs, and a queue for each branch. Add an auto-layout button and save the graph and viewport to localStorage. Verify that users can connect the ports and that the graph survives reload.
+
+## What you can build
+
+These are example designs you can build on top of the editor. Your app connects the graph to production data and executes its steps.
+
+| Use case | What the graph represents |
+| --- | --- |
+| [Human review for an AI agent](https://amirkiankaveh.github.io/vanilla-flow/examples/?workflow=agent-review) | Draft → review → approve or revise, with a named port for each decision. |
+| [Support ticket routing](https://amirkiankaveh.github.io/vanilla-flow/examples/?workflow=support-routing) | Triage inbox requests into billing and technical queues. |
+| [Document ingestion](https://amirkiankaveh.github.io/vanilla-flow/examples/?workflow=document-ingestion) | Extract text, normalize fields, index valid records, and send exceptions for review. |
+| [Release approvals](https://amirkiankaveh.github.io/vanilla-flow/examples/?workflow=release-approval) | Map build checks, approval gates, rollout stages, and verification. |
+| [Service dependency map](https://amirkiankaveh.github.io/vanilla-flow/examples/?workflow=service-dependencies) | Trace a storefront through its APIs, database, and message queue. |
+| [Product onboarding](https://amirkiankaveh.github.io/vanilla-flow/examples/?workflow=onboarding) | Sketch separate paths for solo and team users before they reach a template. |
+| Order fulfillment | Route orders through payment, stock checks, packing, shipment, and customer updates. |
+| Finance and procurement | Visualize purchase requests, budget checks, approvals, and escalation paths. |
+| Marketing automation | Connect customer segments, review steps, campaign messages, and follow-up timing. |
+| Data and analytics pipelines | Map sources, transformations, data quality checks, and warehouse outputs. |
+| Incident response and runbooks | Connect alert triage, owner handoff, mitigation, verification, and follow-up. |
+| Interactive documentation | Embed a graph in an engineering guide or a training page so readers can trace and rearrange it. |
+
+Use the [six starter graphs](examples/workflows.json) as fixtures or editable templates. The examples site lets you try each graph and download them together as JSON.
+
+## React Flow alternatives for JavaScript node editors
+
+| Library | Best fit |
+| --- | --- |
+| **Vanilla Flow** | Plain HTML or server-rendered apps, scripts and embeds, and AI-generated prototypes. A browser instance API, DOM node renderers, built-in layered layout, and a separate node/edge snapshot. |
+| [React Flow](https://reactflow.dev/) | React apps that want React components, hooks, custom edges, and subflows. Its API fits naturally into a React component tree. |
+| [Drawflow](https://github.com/jerosoler/Drawflow) | Vanilla JavaScript editors that want built-in editor modules and Drawflow's module-based import/export format. |
+| [Rete.js](https://retejs.org/docs/) | Modular visual programming editors that need a plugin architecture and dataflow or control-flow processing. |
+
+When migrating a React Flow prototype to plain HTML, map its node IDs, positions, data, and edge endpoints into Vanilla Flow's graph. Rewrite custom node components as DOM renderers and recreate custom handles as explicit port definitions. If the editor depends on React Flow's subflows or custom edge components, account for those separately when choosing a library.
 
 ## Plain HTML
 
@@ -8,7 +50,7 @@ Use the versioned script below. It exposes `window.VanillaFlow` and injects its 
 
 ```html
 <div id="workflow" style="height: 460px"></div>
-<script src="https://amirkiankaveh.github.io/vanilla-flow/releases/0.1.0/vanilla-flow.global.js"></script>
+<script src="https://amirkiankaveh.github.io/vanilla-flow/releases/0.1.1/vanilla-flow.global.js"></script>
 <script>
   const flow = VanillaFlow.createFlow('#workflow', {
     nodes: [
@@ -32,7 +74,7 @@ The [public playground](https://amirkiankaveh.github.io/vanilla-flow/) uses the 
 Install the published GitHub release tarball with npm:
 
 ```sh
-npm install https://github.com/amirkiankaveh/vanilla-flow/releases/download/v0.1.0/vanilla-flow-js-0.1.0.tgz
+npm install https://github.com/amirkiankaveh/vanilla-flow/releases/download/v0.1.1/vanilla-flow-js-0.1.1.tgz
 ```
 
 You can also run `npm pack` and install the resulting tarball from disk.
@@ -54,6 +96,52 @@ flow.on('change', ({ reason }) => {
 ```
 
 Pass `injectStyles: false` to use an external stylesheet. Import `vanilla-flow-js/style.css` with a bundler or link to `dist/vanilla-flow.css` before mounting. Override the `--vf-canvas`, `--vf-card`, `--vf-accent`, `--vf-edge`, and related CSS custom properties on `.vf-flow` in your own styles.
+
+## Recipes
+
+### Load a starter and lay it out
+
+After mounting `flow`, fetch a sample graph and run the built-in layout. Use `TB` for a narrow canvas and `LR` for a wide one.
+
+```js
+const response = await fetch('https://amirkiankaveh.github.io/vanilla-flow/examples/workflows.json');
+if (!response.ok) throw new Error('Could not load workflow examples');
+const workflows = await response.json();
+
+flow.setGraph(workflows['support-routing']);
+flow.autoLayout({ direction: 'TB', duration: 0 });
+```
+
+### Show details in an inspector
+
+Add a `<p id="details" aria-live="polite"></p>` alongside the canvas. Use the same selection event to populate a form, then merge edits into node data with `updateNode`.
+
+```js
+const details = document.querySelector('#details');
+const unsubscribe = flow.on('selectionchange', ({ nodes }) => {
+  const selected = nodes.length === 1 ? flow.getNode(nodes[0]) : undefined;
+  details.textContent = selected?.data.label ?? 'Select a node';
+});
+// Call unsubscribe() when removing the inspector.
+```
+
+### Export a graph to a JSON file
+
+Call this from a download button. To reopen the file, parse and validate its graph before calling `flow.setGraph(graph)`.
+
+```js
+function downloadWorkflow() {
+  const json = JSON.stringify(flow.toObject(), null, 2);
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'workflow.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+```
 
 ## Graph model
 
@@ -132,6 +220,12 @@ Drag nodes to move them, drag the blank canvas to pan, and drag from an output t
 
 ## Playground
 
-Run `npm run dev` and open [the local playground](http://127.0.0.1:4173/). It uses the same standalone script as a host application. The editor, graph state, and layout are implemented in browser JavaScript so an Alpine integration can use the public API in a later release.
+Run `npm run dev` to open the [local playground](http://127.0.0.1:4173/) and [workflow examples](http://127.0.0.1:4173/examples/). Both use the same standalone script as a host application.
 
-Run `npm run build:site` to create the deployable playground in `site/`. Serve that directory from any static host, including under a URL prefix. When updating a deployment, retain existing versioned directories under `releases/` so embeds pinned to older releases keep working.
+Run `npm run build:site` to create the deployable playground, examples, agent guide, and sitemap in `site/`. Serve that directory from any static host, including under a URL prefix. When updating a deployment, retain existing versioned directories under `releases/` so embeds pinned to older releases keep working.
+
+## Contribute
+
+- [Open an issue](https://github.com/amirkiankaveh/vanilla-flow/issues/new) with a small reproducible graph, the browser you used, and the behavior you expected. Feature requests benefit from an example of what you want to build.
+- New example workflows, keyboard and accessibility improvements, and documentation fixes are welcome. Run the playground and examples locally before opening a pull request.
+- If Vanilla Flow helps your project, [star it on GitHub](https://github.com/amirkiankaveh/vanilla-flow) or share what you built in an issue.

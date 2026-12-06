@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try six editable JavaScript workflow examples, including AI agent review, support routing, and document ingestion. Compare Vanilla Flow, React Flow, Drawflow, and Rete.js.">
+  <title>JavaScript Workflow Examples and React Flow Alternatives | Vanilla Flow</title>
+  <link rel="canonical" href="https://amirkiankaveh.github.io/vanilla-flow/examples/">
+  <link rel="describedby" href="../llms.txt">
+  <link rel="stylesheet" href="../playground.css">
+  <script defer src="../dist/vanilla-flow.global.js"></script>
+  <script defer src="./examples.js"></script>
+  <style>
+    main { max-width: 62rem; margin: auto; padding: 2rem 1rem 4rem; }
+    nav, .example-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+    h1 { margin: 1.5rem 0 .75rem; line-height: 1.1; }
+    h2 { margin: 2rem 0 .75rem; }
+    h3 { margin-bottom: .35rem; }
+    p { margin-bottom: .75rem; }
+    select { background: var(--sidebar); color: var(--text); border: 1px solid var(--line); padding: .5rem; border-radius: .4rem; }
+    #example-canvas { height: clamp(24rem, 55vh, 38rem); margin: .75rem 0; border: 1px solid var(--line); }
+    .examples-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
+    article { border: 1px solid var(--quiet-line); border-radius: .55rem; padding: .85rem; }
+    article p { margin-bottom: 0; }
+    pre { overflow: auto; padding: .75rem; border: 1px solid var(--quiet-line); border-radius: .4rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Project">
+      <a href="../">Vanilla Flow playground</a>
+      <a href="https://github.com/amirkiankaveh/vanilla-flow">GitHub and API docs</a>
+      <a href="https://github.com/amirkiankaveh/vanilla-flow/releases/latest">Download the library</a>
+      <a href="../llms.txt">AI agent guide</a>
+    </nav>
+    <h1>JavaScript workflow editor examples</h1>
+    <p>Vanilla Flow is an MIT-licensed node editor and a React Flow alternative for plain HTML and JavaScript. It gives you draggable nodes, named ports, keyboard connections, auto layout, and a minimap without adding a frontend framework. Try the examples below, then adapt their graph data to your app.</p>
+    <div class="example-controls">
+      <label for="workflow-example">Example</label>
+      <select id="workflow-example" disabled>
+        <option value="agent-review">AI agent review</option>
+        <option value="support-routing">Support ticket routing</option>
+        <option value="document-ingestion">Document ingestion</option>
+        <option value="release-approval">Release approval</option>
+        <option value="service-dependencies">Service dependencies</option>
+        <option value="onboarding">Product onboarding</option>
+      </select>
+      <button class="action" id="reset-example" type="button" disabled>Reset example</button>
+      <a href="./workflows.json" download>Download the six graphs (.json)</a>
+    </div>
+    <div id="example-canvas"></div>
+    <p id="example-status" role="status"></p>
+    <noscript><p>Enable JavaScript to edit the graphs here, or download the JSON examples above.</p></noscript>
+    <div class="examples-list">
+      <article><h3>AI agent review</h3><p>Model a draft that a reviewer can approve or return for revision before publishing. Use named ports for the decision branches.</p></article>
+      <article><h3>Support ticket routing</h3><p>Map how incoming requests reach billing or technical support. Store routing rules alongside each branch in your app.</p></article>
+      <article><h3>Document ingestion</h3><p>Visualize extraction, normalization, indexing, and the exception queue that handles missing fields.</p></article>
+      <article><h3>Release approval</h3><p>Give reviewers a visual map of build checks, rollout approval, and post-deploy verification.</p></article>
+      <article><h3>Service dependencies</h3><p>Show which services a storefront depends on and trace the path to its database or message queue.</p></article>
+      <article><h3>Product onboarding</h3><p>Compare the steps a solo user and a team take to reach their first working project.</p></article>
+    </div>
+    <h2>Start with Vanilla Flow</h2>
+    <p>Use a classic script in a static page, or install the GitHub release tarball in a bundled project. A host element with a height and a graph of nodes and edges are enough for a first editor. Your app handles saving and any workflow execution.</p>
+    <pre><code>npm install https://github.com/amirkiankaveh/vanilla-flow/releases/download/v0.1.1/vanilla-flow-js-0.1.1.tgz</code></pre>
+    <p><a href="https://github.com/amirkiankaveh/vanilla-flow#plain-html">Copy the plain HTML quickstart</a> or <a href="../llms.txt">give the complete starter app to a coding agent</a>.</p>
+    <h2>Vanilla Flow vs. React Flow, Drawflow, and Rete.js</h2>
+    <p><strong>Vanilla Flow</strong> fits static sites, server-rendered pages, prototypes, and AI-generated apps that need an editable graph with a direct browser API. Its graph snapshots use separate node and edge arrays.</p>
+    <p><strong>React Flow</strong> fits React applications that want custom React nodes and edges, hooks, and subflows. Use it when deep React integration matters to your editor. <a href="https://reactflow.dev/">React Flow documentation</a></p>
+    <p><strong>Drawflow</strong> is a plain JavaScript editor with modules and its own import/export format. It fits editors organized around Drawflow modules. <a href="https://github.com/jerosoler/Drawflow">Drawflow documentation</a></p>
+    <p><strong>Rete.js</strong> is a modular visual programming framework. Explore it when you want a plugin-based editor and built-in graph processing through a dataflow or control-flow engine. <a href="https://retejs.org/docs/">Rete.js documentation</a></p>
+    <h2>Contribute</h2>
+    <p>Have an example that helped your team? <a href="https://github.com/amirkiankaveh/vanilla-flow/issues/new">Share the use case or report a bug</a>. <a href="https://github.com/amirkiankaveh/vanilla-flow">Star the project on GitHub</a> if it helps you build something.</p>
+  </main>
+</body>
+</html>
